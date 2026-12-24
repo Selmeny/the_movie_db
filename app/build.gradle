@@ -4,6 +4,19 @@ plugins {
     id 'kotlin-kapt'
 }
 
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def localTmdbApiKey = localProperties.getProperty('TMDB_API_KEY')?.trim()
+def envTmdbApiKey = System.getenv('TMDB_API_KEY')?.trim()
+def tmdbApiKey = localTmdbApiKey ?: envTmdbApiKey ?: ''
+def quotedTmdbApiKey = "\"${tmdbApiKey.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+
 android {
     compileSdkVersion 29
     buildToolsVersion "30.0.3"
@@ -27,14 +40,14 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
-            buildConfigField 'String', "API_KEY", API_KEY
+            buildConfigField 'String', "API_KEY", quotedTmdbApiKey
             buildConfigField 'String', "BASE_URL", BASE_URL
             buildConfigField 'String', "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField 'String', "VIDEO_BASE_URL", VIDEO_BASE_URL
         }
 
         debug {
-            buildConfigField 'String', "API_KEY", API_KEY
+            buildConfigField 'String', "API_KEY", quotedTmdbApiKey
             buildConfigField 'String', "BASE_URL", BASE_URL
             buildConfigField 'String', "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField 'String', "VIDEO_BASE_URL", VIDEO_BASE_URL
